@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comidas Obras La Guaira</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div>
+        <span class="badge">La Guaira · Logística en Obra</span>
+        <h1>Pedidos de Comida para Obras</h1>
+      </div>
+      <div class="rastreo-box">
+        <input type="text" id="codigoRastreo" placeholder="Código ej. ORD-..." />
+        <button type="button" id="btnRastrear" class="btn btn--ghost">Rastrear</button>
+      </div>
+    </div>
+    <div id="resultadoRastreo" class="container rastreo-resultado hidden"></div>
+  </header>
+
+  <main class="container layout">
+    <section class="panel">
+      <h2>1. Datos de la Obra y Entrega</h2>
+      <form id="pedidoForm" class="form-grid">
+        <label>
+          Obra activa *
+          <select id="obraSelect" required>
+            <option value="">Cargando obras...</option>
+          </select>
+        </label>
+
+        <label>
+          Persona que recibe *
+          <input type="text" id="personaRecibe" required placeholder="Nombre y apellido" />
+        </label>
+
+        <label>
+          Modalidad *
+          <select id="modalidadSelect" required>
+            <option value="diario">Pedido diario</option>
+            <option value="semanal">Plan semanal</option>
+          </select>
+        </label>
+
+        <label>
+          Fecha de inicio de entrega *
+          <input type="date" id="fechaInicio" required />
+        </label>
+
+        <label>
+          Franja horaria *
+          <select id="franjaSelect" required>
+            <option value="12:00 PM - 12:30 PM">12:00 PM - 12:30 PM</option>
+            <option value="12:30 PM - 1:00 PM">12:30 PM - 1:00 PM</option>
+            <option value="1:00 PM - 1:30 PM">1:00 PM - 1:30 PM</option>
+          </select>
+        </label>
+
+        <label>
+          Método de pago *
+          <select id="metodoPago" required>
+            <option value="pago_movil">Pago Móvil</option>
+            <option value="transferencia">Transferencia</option>
+            <option value="efectivo_usd">Efectivo USD</option>
+            <option value="credito_obra">Crédito acordado</option>
+          </select>
+        </label>
+
+        <label class="full-width">
+          Referencia de pago / Observación de obra
+          <input type="text" id="referenciaPago" placeholder="Ej. Ref. 849201 o portón principal" />
+        </label>
+      </form>
+
+      <h2 class="mt-24">2. Menú Disponible</h2>
+      <div id="menuContainer" class="menu-grid">
+        <p class="muted">Cargando menú semanal...</p>
+      </div>
+    </section>
+
+    <aside class="resumen-card">
+      <h2>3. Resumen del Pedido</h2>
+      <div id="resumenItems" class="resumen-items">
+        <p class="muted">Aún no has agregado platos.</p>
+      </div>
+      <div class="resumen-total">
+        <span>Total estimado</span>
+        <strong id="totalUsd">$0.00</strong>
+      </div>
+      <button type="button" id="btnEnviarPedido" class="btn btn--primary full-width">
+        Confirmar Pedido
+      </button>
+      <div id="mensajeEstado" class="mensaje-estado hidden"></div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
