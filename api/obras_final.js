@@ -1,5 +1,4 @@
-JavaScript
-export default async function handler(req, res) {
+Jmodule.exports = async function handler(req, res) {
   if (req.method !== "GET") {
     return res.status(405).json({ ok: false, error: "Método no permitido" });
   }
@@ -16,8 +15,7 @@ export default async function handler(req, res) {
 
   try {
     const tableName = encodeURIComponent("obras");
-    const filterFormula = encodeURIComponent("{activa} = 1");
-    const url = `https://api.airtable.com/v0/${baseId}/${tableName}?filterByFormula=${filterFormula}&sort[0][field]=nombre_obra&sort[0][direction]=asc`;
+    const url = `https://api.airtable.com/v0/${baseId}/${tableName}`;
 
     const response = await fetch(url, {
       headers: {
@@ -31,23 +29,42 @@ export default async function handler(req, res) {
     if (!response.ok) {
       return res.status(response.status).json({
         ok: false,
-        error: data.error?.message || "Error consultando obras en Airtable"
+        error: data.error?.message || "Error consultando obras en Airtable",
+        airtableType: data.error?.type || null
       });
     }
 
-    const obras = (data.records || []).map((record) => ({
-      id: record.id,
-      nombre_obra: record.fields.nombre_obra || "",
-      referencia_ubicacion: record.fields.referencia_ubicacion || "",
-      contacto_principal: record.fields.contacto_principal || "",
-      condicion_pago: record.fields.condicion_pago || "contado"
-    }));
+    const records = data.records || [];
+
+    const activas = records.filter((r) => {
+      const val = r.fields?.activa;
+      if (val === undefined || val === null) return true;
+      if (typeof val === "boolean") return val;
+      if (typeof val === "number") return val === 1;
+      const str = String(val).trim().toLowerCase();
+      return str === "true" || str === "1" || str === "activa" || str === "activo" || str === "si" || str === "sí";
+    });
+
+    const listaBase = activas.length > 0 ? activas : records;
+
+    const obras = listaBase
+      .map((record) => {
+        const f = record.fields || {};
+        return {
+          id: record.id,
+          nombre_obra: f.nombre_obra || f.Nombre || f.obra || f.Obra || "Obra sin nombre",
+          referencia_ubicacion: f.referencia_ubicacion || f.ubicacion || f.Ubicacion || "",
+          contacto_principal: f.contacto_principal || f.contacto || "",
+          condicion_pago: f.condicion_pago || "contado"
+        };
+      })
+      .sort((a, b) => a.nombre_obra.localeCompare(b.nombre_obra, "es"));
 
     return res.status(200).json({ ok: true, obras });
   } catch (err) {
     return res.status(500).json({
       ok: false,
-      error: "Error interno al consultar obras"
+      error: err?.message || "Error interno al consultar obras"
     });
   }
-}
+};
